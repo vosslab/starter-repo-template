@@ -16,6 +16,8 @@
 
 ### Fixes and Maintenance
 
+- Check that tracked paths are regular files before running content filters during pytest collection.
+  Added a regression test for unstaged file deletions.
 - List the local release checks in the Pages workflow comment to keep deployment focused on the artifact.
 
 ## 2026-11-18

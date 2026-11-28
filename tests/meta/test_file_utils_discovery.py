@@ -131,6 +131,23 @@ def test_discover_files_extra_filter_receives_relative_posix(
 
 
 #============================================
+def test_discover_files_skips_unstaged_deletions(
+	tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+	"""A content filter can open the tracked files offered by discovery."""
+	kept_file = tmp_path / "keep.md"
+	kept_file.write_text("Inspect this file.", encoding="utf-8")
+	stub_git_listers(monkeypatch, tracked=["deleted.md", "keep.md"])
+
+	def has_content(relative_path: str) -> bool:
+		return bool((tmp_path / relative_path).read_text(encoding="utf-8"))
+
+	result = file_utils.discover_files(extra_filter=has_content, repo_root=str(tmp_path))
+
+	assert result == [str(kept_file)]
+
+
+#============================================
 def test_discover_files_returns_absolute_paths(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
 	"""
 	discover_files returns absolute paths even though extra_filter is relative.
